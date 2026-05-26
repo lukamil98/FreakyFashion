@@ -25,7 +25,7 @@ stages:
             displayName: 'Build and Push to ACR'
             inputs:
               azureSubscription: '$(azureSubscription)'
-              scriptType: 'bash'
+              scriptType: 'batch'
               scriptLocation: 'inlineScript'
               inlineScript: |
                 az acr login --name $(acrName)
@@ -46,14 +46,11 @@ stages:
           runOnce:
             deploy:
               steps:
-                - task: AzureCLI@2
+                - task: AzureCLI@2gi
                   displayName: 'Update Container App'
                   inputs:
                     azureSubscription: '$(azureSubscription)'
-                    scriptType: 'bash'
+                    scriptType: 'batch'
                     scriptLocation: 'inlineScript'
                     inlineScript: |
-                      az containerapp update \
-                        --name $(containerAppName) \
-                        --resource-group $(resourceGroup) \
-                        --image $(acrLoginServer)/$(imageName):$(tag)
+                      az containerapp update --name $(containerAppName) --resource-group $(resourceGroup) --image $(acrLoginServer)/$(imageName):$(tag)
