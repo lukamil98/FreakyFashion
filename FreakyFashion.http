@@ -1,0 +1,24 @@
+@baseUrl = http://localhost:5023
+
+### Login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin123"
+}
+
+
+### Create Product (sa tokenom)
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiYWRtaW4iLCJqdGkiOiJhNTkwMDU1Zi1lOTQ2LTQzZmQtYjA4Yy03ZTA3ZGE5YWU3YjQiLCJleHAiOjE3NzkzNTkwNjEsImlzcyI6IkZyZWFreUZhc2hpb24iLCJhdWQiOiJGcmVha3lGYXNoaW9uVXNlcnMifQ.4cxAzhAvC2Qoat5AhJdPa6iNhcrZOLC5whk1n8uTz_A
+
+{
+  "name": "Test Produkt Sa Tokenom",
+  "description": "Test",
+  "price": 99,
+  "image": "/images/test.png",
+  "categories": []
+}
