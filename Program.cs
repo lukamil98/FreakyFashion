@@ -2,28 +2,37 @@ using FreakyFashion.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using Scalar.AspNetCore;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.WebHost.UseUrls("http://0.0.0.0:8080");
-
-// Application Insights
-builder.Services.AddApplicationInsightsTelemetry();
+// -------------------- SERVICES --------------------
 
 // Controllers
 builder.Services.AddControllers()
     .AddNewtonsoftJson();
 
-// OpenAPI / Scalar
-builder.Services.AddOpenApi();
+// DB connection (SAFE)
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 
-// DB
+if (string.IsNullOrEmpty(connectionString))
+{
+    throw new Exception("❌ DefaultConnection is missing in Azure Environment Variables");
+}
+
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseSqlServer(connectionString));
 
-// JWT Auth
+// JWT config (SAFE)
+var jwtKey = builder.Configuration["Jwt:Key"];
+var jwtIssuer = builder.Configuration["Jwt:Issuer"];
+var jwtAudience = builder.Configuration["Jwt:Audience"];
+
+if (string.IsNullOrEmpty(jwtKey))
+{
+    throw new Exception("❌ Jwt:Key is missing in Azure Environment Variables");
+}
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -33,39 +42,46 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateAudience = true,
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
-            ValidIssuer = builder.Configuration["Jwt:Issuer"],
-            ValidAudience = builder.Configuration["Jwt:Audience"],
+            ValidIssuer = jwtIssuer,
+            ValidAudience = jwtAudience,
             IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!))
+                Encoding.UTF8.GetBytes(jwtKey))
         };
     });
 
 builder.Services.AddAuthorization();
 
+// -------------------- APP --------------------
+
 var app = builder.Build();
 
-// OpenAPI + Scalar (ENABLE i u Azure da možeš debug)
-app.MapOpenApi();
-app.MapScalarApiReference();
+// Dev-only tools (IMPORTANT for Azure stability)
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    // app.MapScalarApiReference(); // optional, keep off in Azure if unstable
+}
 
 app.UseHttpsRedirection();
+
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
 
-// DB Migration (FIXED TRY/CATCH)
+// -------------------- DB MIGRATION (SAFE OFF) --------------------
+// Enable only if you are 100% sure DB connection works
+/*
 try
 {
-    using (var scope = app.Services.CreateScope())
-    {
-        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-       // db.Database.Migrate();
-    }
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    db.Database.Migrate();
 }
 catch (Exception ex)
 {
     Console.WriteLine($"Migration error: {ex.Message}");
 }
+*/
 
 app.Run();
