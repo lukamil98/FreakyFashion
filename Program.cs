@@ -7,16 +7,21 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Application Insights
 builder.Services.AddApplicationInsightsTelemetry();
 
+// Controllers
 builder.Services.AddControllers()
     .AddNewtonsoftJson();
 
+// OpenAPI / Scalar
 builder.Services.AddOpenApi();
 
+// DB
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+// JWT Auth
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -37,21 +42,24 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-    app.MapScalarApiReference();
-}
+// OpenAPI + Scalar (ENABLE i u Azure da možeš debug)
+app.MapOpenApi();
+app.MapScalarApiReference();
 
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
+
 app.MapControllers();
 
-using (var scope = app.Services.CreateScope())
+// DB Migration (FIXED TRY/CATCH)
+try
 {
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    db.Database.Migrate();
+    using (var scope = app.Services.CreateScope())
+    {
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        db.Database.Migrate();
+    }
 }
 catch (Exception ex)
 {
