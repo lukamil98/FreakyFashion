@@ -59,7 +59,7 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-    // app.MapScalarApiReference(); // optional, keep off in Azure if unstable
+    app.MapScalarApiReference();
 }
 
 app.UseHttpsRedirection();
