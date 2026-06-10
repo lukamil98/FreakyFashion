@@ -1,13 +1,24 @@
 # FreakyFashion API
 
-ASP.NET Core 8 Web API för e-handelssajten Freaky Fashion.
+A cloud-native REST API built with ASP.NET Core 10, deployed to Azure Container Apps with a fully automated CI/CD pipeline via Azure DevOps.
 
-## Tekniker
-- ASP.NET Core 8
-- Entity Framework Core 8 (SQL Server)
-- Azure App Service (hosting)
-- Azure SQL Database
-- Azure Pipelines (CI/CD)
+## Tech Stack
+- Backend: ASP.NET Core 10 Web API
+- Database ORM: Entity Framework Core
+- Authentication: JWT (JSON Web Tokens)
+- Containerization: Docker
+- Cloud: Azure Container Apps
+- CI/CD: Azure DevOps Pipelines (self-hosted agent)
+- Monitoring: Azure Application Insights
+
+## Features
+
+- JWT-based authentication and authorization with role support
+- RESTful API endpoints following REST conventions
+- Entity Framework Core with code-first migrations
+- Dockerized application with multi-stage build
+- Deployed to Azure Container Apps via automated pipeline
+- Application monitoring and logging with Azure Application Insights
 
 ## Endpoints
 
@@ -29,13 +40,28 @@ ASP.NET Core 8 Web API för e-handelssajten Freaky Fashion.
 | POST | /api/categories | Skapa ny kategori |
 | DELETE | /api/categories/{id} | Radera kategori |
 
-## Kom igång lokalt
+### Getting Started
+## Prerequisites
 
-1. Uppdatera connection string i `appsettings.json`
-2. Kör `dotnet ef database update` (eller låt appen migrera automatiskt vid start)
-3. Kör `dotnet run`
+- .NET 10 SDK
+- Docker Desktop
+- SQL Server (local or Azure SQL)
 
-## Azure Deploy
+## Run locally
+- bashgit clone https://github.com/lukamil98/FreakyFashion.git
+- cd FreakyFashion
+- dotnet restore
+- dotnet run
 
-Se `azure-pipelines.yml` för CI/CD-konfiguration.
-Uppdatera variablerna `azureSubscription`, `appServiceName` och `resourceGroupName`.
+## Run with Docker
+- bashdocker build -t freakyfashion .
+- docker run -p 8080:8080 freakyfashion
+## CI/CD Pipeline
+- The project uses Azure DevOps Pipelines with a self-hosted agent to:
+
+1. Build and test the application
+2. Build and push Docker image to Azure Container Registry
+3. Deploy to Azure Container Apps automatically on push to main branch
+
+## Author
+Luka Milanovic – github.com/lukamil98
